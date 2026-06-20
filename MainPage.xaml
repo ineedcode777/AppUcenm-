@@ -1,0 +1,218 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Appucenm.ViewModels"
+             x:Class="Appucenm.MainPage"
+             BackgroundColor="#F2F3F7">
+
+    <ContentPage.BindingContext>
+        <vm:PersonaViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+
+            <!-- ENCABEZADO -->
+            <Grid BackgroundColor="#6C5CE7" Padding="20,50,20,25">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Registro de Personas"
+                           FontSize="24"
+                           FontAttributes="Bold"
+                           TextColor="White" />
+                    <Label Text="Gestiona tus contactos"
+                           FontSize="13"
+                           TextColor="#D8D4F5" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- TARJETA DEL FORMULARIO -->
+            <Border Margin="16,-20,16,16"
+                    Stroke="Transparent"
+                    BackgroundColor="White"
+                    Padding="20">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="18" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="14">
+
+                    <Entry Placeholder="Nombre"
+                           Text="{Binding Nombre}"
+                           TextColor="#2D2D2D"
+                           PlaceholderColor="#999999" />
+
+                    <Entry Placeholder="Apellidos"
+                           Text="{Binding Apellidos}"
+                           TextColor="#2D2D2D"
+                           PlaceholderColor="#999999" />
+
+                    <Label Text="Fecha de nacimiento"
+                           FontSize="12"
+                           TextColor="#888" />
+                    <DatePicker Date="{Binding FechaNacimiento}"
+                                TextColor="#2D2D2D" />
+
+                    <Entry Placeholder="Correo"
+                           Keyboard="Email"
+                           Text="{Binding Correo}"
+                           TextColor="#2D2D2D"
+                           PlaceholderColor="#999999" />
+
+                    <Entry Placeholder="Teléfono"
+                           Keyboard="Telephone"
+                           Text="{Binding Telefono}"
+                           TextColor="#2D2D2D"
+                           PlaceholderColor="#999999" />
+
+                    <!-- Selector de emoji (alternativa a la foto) -->
+                    <Label Text="Elige un ícono (opcional)"
+                           FontSize="12"
+                           TextColor="#888" />
+                    <CollectionView ItemsSource="{Binding EmojisDisponibles}"
+                                    HeightRequest="50">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="6" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Button Text="{Binding .}"
+                                        FontSize="22"
+                                        BackgroundColor="#EEF0FF"
+                                        WidthRequest="46"
+                                        HeightRequest="46"
+                                        CornerRadius="10"
+                                        Padding="0"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonaViewModel}}, Path=SeleccionarEmojiCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!-- Botón para abrir la cámara -->
+                    <Button Text="📷 Tomar Foto"
+                            Command="{Binding TomarFotoCommand}"
+                            BackgroundColor="#EEF0FF"
+                            TextColor="#6C5CE7"
+                            CornerRadius="12"
+                            HeightRequest="44" />
+
+                    <!-- Botón principal: cambia entre Guardar y Actualizar -->
+                    <Button Text="{Binding TextoBoton}"
+                            Command="{Binding GuardarCommand}"
+                            BackgroundColor="#6C5CE7"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="48"
+                            FontAttributes="Bold" />
+
+                    <Button Text="Limpiar"
+                            Command="{Binding LimpiarCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="#6C5CE7"
+                            BorderColor="#6C5CE7"
+                            BorderWidth="1"
+                            CornerRadius="12"
+                            HeightRequest="44" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- TÍTULO DE LA LISTA -->
+            <Label Text="Personas registradas"
+                   FontSize="17"
+                   FontAttributes="Bold"
+                   TextColor="#2D2D2D"
+                   Margin="20,5,20,10" />
+
+            <!-- LISTA DE PERSONAS -->
+            <CollectionView ItemsSource="{Binding ListaPersonas}"
+                            Margin="16,0,16,20">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,0,0,12"
+                                Stroke="Transparent"
+                                BackgroundColor="White"
+                                Padding="16">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="14" />
+                            </Border.StrokeShape>
+
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+
+                                <!-- Foto de la persona (o emoji/inicial si no tiene foto) -->
+                                <Border Grid.Column="0"
+                                        WidthRequest="46"
+                                        HeightRequest="46"
+                                        BackgroundColor="#6C5CE7"
+                                        Stroke="Transparent"
+                                        VerticalOptions="Center">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="23" />
+                                    </Border.StrokeShape>
+                                    <Grid>
+                                        <!-- Emoji o inicial (se ve si no hay foto) -->
+                                        <Label Text="{Binding Avatar}"
+                                               TextColor="White"
+                                               FontSize="18"
+                                               FontAttributes="Bold"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                        <!-- Foto real (tapa lo de atrás si existe) -->
+                                        <Image Source="{Binding FotoImagen}"
+                                               Aspect="AspectFill" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Datos de la persona -->
+                                <VerticalStackLayout Grid.Column="1"
+                                                     Spacing="1"
+                                                     Padding="12,0"
+                                                     VerticalOptions="Center">
+                                    <Label FontSize="15"
+                                           FontAttributes="Bold"
+                                           TextColor="#2D2D2D">
+                                        <Label.Text>
+                                            <MultiBinding StringFormat="{}{0} {1}">
+                                                <Binding Path="Nombre" />
+                                                <Binding Path="Apellidos" />
+                                            </MultiBinding>
+                                        </Label.Text>
+                                    </Label>
+                                    <Label Text="{Binding Correo}"
+                                           FontSize="12"
+                                           TextColor="#888" />
+                                    <Label Text="{Binding Telefono}"
+                                           FontSize="12"
+                                           TextColor="#888" />
+                                </VerticalStackLayout>
+
+                                <!-- Botones Editar y Eliminar -->
+                                <HorizontalStackLayout Grid.Column="2"
+                                                       Spacing="6"
+                                                       VerticalOptions="Center">
+                                    <Button Text="✏️"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonaViewModel}}, Path=EditarCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#EEF0FF"
+                                            WidthRequest="40"
+                                            HeightRequest="40"
+                                            CornerRadius="10"
+                                            Padding="0" />
+                                    <Button Text="🗑️"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonaViewModel}}, Path=EliminarCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#FFEBEE"
+                                            WidthRequest="40"
+                                            HeightRequest="40"
+                                            CornerRadius="10"
+                                            Padding="0" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

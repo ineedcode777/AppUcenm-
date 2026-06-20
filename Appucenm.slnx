@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Appucenm.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
+</Solution>
